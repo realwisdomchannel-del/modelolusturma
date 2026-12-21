@@ -288,7 +288,7 @@ export const BOTTOM_CATALOG = [
     tag: 'Sokak',
     attach: (sockets, colors) => {
       const m = makeMat(colors.bottom, { roughness: 0.75 });
-      const m2 = makeMat(colors.topSecondary, { roughness: 0.7 });
+      const m2 = makeMat(colors.accent, { roughness: 0.7 });
       const p = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.16, 0.15, 16), m);
       p.scale.set(1.06, 1, 0.80);
       sockets.bottomPelvis.add(p);

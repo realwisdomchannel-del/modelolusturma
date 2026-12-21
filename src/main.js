@@ -36,7 +36,7 @@ const CATEGORY_COLOR_MAP = {
   mouth: [],
   marking: ['accent'],
   top: ['topPrimary', 'topSecondary', 'accent', 'metal'],
-  bottom: ['bottom', 'topSecondary', 'accent', 'metal'],
+  bottom: ['bottom', 'accent', 'metal'],
   shoes: ['shoes', 'accent', 'metal'],
   hat: ['accessory', 'accent', 'hair'],
   eyewear: ['accessory', 'metal', 'accent'],
