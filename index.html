@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CharaForge 3D — Karakter Tasarım Stüdyosu</title>
+  <link rel="stylesheet" href="styles/main.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- Top Studio Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">CF</div>
+        <div class="brand-text">
+          <span class="brand-title">CharaForge 3D</span>
+          <span class="brand-sub">Detaylı • Anime • Pixel Indie</span>
+        </div>
+      </div>
+
+      <!-- Style Switcher -->
+      <div class="style-switcher" role="group" aria-label="Render Stili">
+        <button class="style-btn active" data-style="stylized" title="Yüksek detaylı PBR stilize 3D">
+          <span class="style-dot stylized"></span> Detaylı 3D
+        </button>
+        <button class="style-btn" data-style="anime" title="Cel-shading ve siyah kontur çizgili Anime tarzı">
+          <span class="style-dot anime"></span> Anime
+        </button>
+        <button class="style-btn" data-style="pixel" title="Düşük çözünürlüklü retro Indie / PS1 piksel tarzı">
+          <span class="style-dot pixel"></span> Pixel Indie
+        </button>
+      </div>
+
+      <!-- Top Actions -->
+      <div class="topbar-actions">
+        <button id="btn-presets" class="btn btn-ghost" title="Hazır Karakter Şablonları">
+          ✨ Hazır Şablonlar
+        </button>
+        <button id="btn-randomize" class="btn btn-secondary" title="Tüm parçaları ve renkleri rastgele seç">
+          🎲 Rastgele
+        </button>
+        <button id="btn-save-json" class="btn btn-ghost" title="Karakteri JSON olarak kaydet">
+          💾 Kaydet
+        </button>
+        <button id="btn-load-json" class="btn btn-ghost" title="JSON dosyasından yükle">
+          📂 Yükle
+        </button>
+        <input type="file" id="file-load-json" accept=".json" hidden />
+        <button id="btn-export-png" class="btn btn-secondary" title="Şeffaf veya stüdyo arka planlı PNG indir">
+          📸 PNG
+        </button>
+        <button id="btn-export-glb" class="btn btn-primary" title="Blender / Unity / Godot uyumlu .GLB 3D model indir">
+          ⬇ .GLB İndir
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Panel: Categories & Parts -->
+      <aside class="panel-left">
+        <nav class="category-rail" id="category-rail" aria-label="Kategoriler">
+          <!-- Populated by JS -->
+        </nav>
+        <section class="part-browser">
+          <div class="panel-header">
+            <h2 id="part-category-title">Saç Stilleri</h2>
+            <span id="part-count" class="badge">0</span>
+          </div>
+          <div class="part-search-wrap">
+            <input type="text" id="part-search" placeholder="Parça ara..." />
+          </div>
+          <div class="part-grid" id="part-grid">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center: 3D Viewport -->
+      <section class="viewport-wrap">
+        <div id="viewport-canvas-container"></div>
+
+        <!-- Viewport Top-Left Info / Camera Presets -->
+        <div class="viewport-overlay-top">
+          <div class="cam-pills">
+            <button class="pill active" data-cam="full">Tam Boy</button>
+            <button class="pill" data-cam="face">Yüz / Saç</button>
+            <button class="pill" data-cam="back">Arka</button>
+            <button class="pill" data-cam="threequarter">3/4 Açı</button>
+          </div>
+          <div class="bg-pills">
+            <button class="pill active" data-bg="studio">Stüdyo</button>
+            <button class="pill" data-bg="sunset">Gün Batımı</button>
+            <button class="pill" data-bg="cyber">Siber</button>
+            <button class="pill" data-bg="transparent">Şeffaf</button>
+          </div>
+        </div>
+
+        <!-- Pixel Indie Extra Controls (shown when pixel style is active) -->
+        <div class="pixel-controls hidden" id="pixel-controls">
+          <label>
+            Piksel Yoğunluğu: <span id="pixel-size-val">4px</span>
+            <input type="range" id="pixel-size-slider" min="2" max="10" step="1" value="4" />
+          </label>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="pixel-dither-toggle" checked />
+            Retro Renk Paleti
+          </label>
+        </div>
+
+        <!-- Anime Extra Controls (shown when anime style is active) -->
+        <div class="anime-controls hidden" id="anime-controls">
+          <label>
+            Kontur Kalınlığı: <span id="outline-val">1.0</span>
+            <input type="range" id="outline-slider" min="0" max="2.5" step="0.1" value="1.0" />
+          </label>
+        </div>
+
+        <!-- Bottom Animation & Pose Bar -->
+        <div class="animation-bar">
+          <button id="btn-anim-play" class="anim-play-btn" title="Oynat / Duraklat">⏸</button>
+          <div class="anim-list" id="anim-list">
+            <button class="anim-btn active" data-anim="idle">Bekleme</button>
+            <button class="anim-btn" data-anim="walk">Yürüme</button>
+            <button class="anim-btn" data-anim="run">Koşma</button>
+            <button class="anim-btn" data-anim="jump">Zıplama</button>
+            <button class="anim-btn" data-anim="slash">Aksiyon</button>
+            <button class="anim-btn" data-anim="dance">Dans</button>
+            <button class="anim-btn" data-anim="tpose">T-Pose</button>
+          </div>
+          <div class="anim-speed">
+            <span>Hız</span>
+            <input type="range" id="anim-speed-slider" min="0.2" max="2.0" step="0.1" value="1.0" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Inspector (Colors & Proportions) -->
+      <aside class="panel-right">
+        <div class="inspector-tabs">
+          <button class="itab active" data-tab="colors">🎨 Renkler</button>
+          <button class="itab" data-tab="body">📐 Vücut & Yüz</button>
+          <button class="itab" data-tab="scene">💡 Işık</button>
+        </div>
+
+        <div class="inspector-content" id="tab-colors">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="inspector-content hidden" id="tab-body">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="inspector-content hidden" id="tab-scene">
+          <!-- Populated dynamically -->
+        </div>
+      </aside>
+    </main>
+
+    <!-- Presets Modal -->
+    <div id="presets-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Hazır Karakter Şablonları</h3>
+          <button id="btn-close-presets" class="btn-icon">✕</button>
+        </div>
+        <div class="presets-grid" id="presets-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
