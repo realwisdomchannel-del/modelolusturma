@@ -166,8 +166,8 @@ export class CharacterRig {
       this.pelvis, this.spine, this.chest, this.neck,
       this.leftShoulder, this.leftElbow, this.leftHand,
       this.rightShoulder, this.rightElbow, this.rightHand,
-      this.leftHip, this.leftKnee,
-      this.rightHip, this.rightKnee,
+      this.leftHip, this.leftKnee, this.leftFoot,
+      this.rightHip, this.rightKnee, this.rightFoot,
     ].forEach(cleanJoint);
 
     const addSkin = (parent, mesh) => {
@@ -257,6 +257,29 @@ export class CharacterRig {
     addSkin(this.rightHip, thR);
     const shR = new THREE.Mesh(shinGeo, skinMat);
     addSkin(this.rightKnee, shR);
+
+    // Sculpted Bare Feet (visible when barefoot or in sandals, tucked inside closed shoes)
+    const buildBareFoot = () => {
+      const f = new THREE.Group();
+      const heel = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), skinMat);
+      heel.scale.set(0.95, 0.72, 1.15);
+      heel.position.set(0, -0.012, -0.005);
+      f.add(heel);
+
+      const bridge = new THREE.Mesh(new THREE.CapsuleGeometry(0.028, 0.075, 6, 10), skinMat);
+      bridge.rotation.x = Math.PI / 2;
+      bridge.scale.set(1.15, 1.0, 0.65);
+      bridge.position.set(0, -0.016, 0.038);
+      f.add(bridge);
+
+      const toes = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 8), skinMat);
+      toes.scale.set(1.05, 0.45, 0.85);
+      toes.position.set(0, -0.021, 0.082);
+      f.add(toes);
+      return f;
+    };
+    addSkin(this.leftFoot, buildBareFoot());
+    addSkin(this.rightFoot, buildBareFoot());
 
     this.applyProportions(state.proportions);
   }

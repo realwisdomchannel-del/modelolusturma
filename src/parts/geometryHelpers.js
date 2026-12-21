@@ -32,6 +32,7 @@ export function createTaperedLimb(rTop, rMid, rBot, height, segs = 14) {
     new THREE.Vector2(rBot * 0.88, -height * 0.97),
     new THREE.Vector2(0.001, -height),
   ];
+  pts.reverse();
   const geo = new THREE.LatheGeometry(pts, segs);
   geo.computeVertexNormals();
   return geo;

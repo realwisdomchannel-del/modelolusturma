@@ -14,7 +14,7 @@ export const CHARACTER_PRESETS = [
         bottom: 'hakama',
         shoes: 'geta_sandals',
         hat: 'none',
-        eyewear: 'cyber_visor',
+        eyewear: 'none',
         back: 'katana_sheath',
         hand: 'katana',
         neck: 'scarf',

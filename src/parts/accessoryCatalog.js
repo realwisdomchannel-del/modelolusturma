@@ -528,16 +528,25 @@ export const NECK_CATALOG = [
     tag: 'Kış / Anime',
     attach: (sockets, colors) => {
       const m = makeMat(colors.accent, { roughness: 0.8 });
-      const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.036, 10, 20), m);
-      wrap.position.set(0, 0.01, 0);
+      const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.038, 12, 22), m);
+      wrap.position.set(0, 0.018, 0.004);
       wrap.rotation.x = Math.PI / 2;
       sockets.neckAcc.add(wrap);
 
-      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.24, 0.024), m);
-      tail.position.set(0.045, -0.11, 0.105);
-      tail.rotation.x = -0.2;
-      tail.rotation.z = -0.12;
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.24, 0.022), m);
+      tail.position.set(0.042, -0.095, 0.145);
+      tail.rotation.x = -0.12;
+      tail.rotation.z = -0.14;
+      // Tilt bottom outward so it drapes cleanly over the chest
+      tail.position.z = 0.155;
+      tail.rotation.x = -0.04;
       sockets.neckAcc.add(tail);
+
+      const tail2 = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.17, 0.02), m);
+      tail2.position.set(-0.028, -0.072, 0.148);
+      tail2.rotation.x = -0.06;
+      tail2.rotation.z = 0.12;
+      sockets.neckAcc.add(tail2);
     },
   },
   {

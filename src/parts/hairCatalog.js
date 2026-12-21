@@ -51,6 +51,129 @@ function addDefaultBangs(group, mat, matTip, style = 'split') {
 export const HAIR_CATALOG = [
   { id: 'none', name: 'Kel / Saçsız', icon: '🧑', tag: 'Temel', build: () => new THREE.Group() },
   {
+    id: 'classic_male_short',
+    name: 'Klasik Erkek Kısa',
+    icon: '👦',
+    tag: 'Klasik',
+    build: (colors) => {
+      const g = new THREE.Group();
+      const m1 = makeMat(colors.hair, { roughness: 0.62 });
+      const m2 = makeMat(colors.hairTip, { roughness: 0.6 });
+      addBaseCap(g, m1, 0.96, 0.176);
+      // Clean neat front hairline slightly above brows
+      addStrand(g, [[-0.08, 0.30, 0.06], [-0.02, 0.285, 0.145], [0.07, 0.265, 0.145]], 0.032, 0.018, m1);
+      addStrand(g, [[-0.06, 0.305, 0.04], [0.0, 0.30, 0.125], [0.08, 0.285, 0.12]], 0.03, 0.016, m2);
+      // Neat sideburns
+      [-1, 1].forEach((s) => {
+        addStrand(g, [[0.145 * s, 0.20, 0.02], [0.155 * s, 0.15, 0.02], [0.148 * s, 0.105, 0.025]], 0.022, 0.008, m1);
+      });
+      // Smooth back taper
+      for (let i = -2; i <= 2; i++) {
+        const x = i * 0.045;
+        addStrand(g, [[x, 0.24, -0.10], [x * 1.05, 0.15, -0.15], [x * 0.95, 0.06, -0.13]], 0.036, 0.018, m1);
+      }
+      return g;
+    },
+  },
+  {
+    id: 'classic_male_sidepart',
+    name: 'Yana Ayrık Erkek',
+    icon: '🧑',
+    tag: 'Klasik',
+    build: (colors) => {
+      const g = new THREE.Group();
+      const m1 = makeMat(colors.hair, { roughness: 0.55 });
+      const m2 = makeMat(colors.hairTip, { roughness: 0.52 });
+      addBaseCap(g, m1, 0.98, 0.178);
+      // Neat side-parted sweep
+      addStrand(g, [[-0.09, 0.295, 0.07], [-0.01, 0.29, 0.148], [0.095, 0.235, 0.14]], 0.038, 0.014, m1);
+      addStrand(g, [[-0.07, 0.31, 0.05], [0.02, 0.305, 0.135], [0.11, 0.255, 0.12]], 0.034, 0.014, m2);
+      addStrand(g, [[-0.10, 0.285, 0.05], [-0.135, 0.245, 0.105], [-0.145, 0.18, 0.095]], 0.028, 0.01, m1);
+      for (let i = -2; i <= 2; i++) {
+        const x = i * 0.048;
+        addStrand(g, [[x, 0.24, -0.09], [x * 1.08, 0.145, -0.155], [x, 0.045, -0.135]], 0.038, 0.018, m1);
+      }
+      return g;
+    },
+  },
+  {
+    id: 'classic_female_long',
+    name: 'Klasik Uzun Düz',
+    icon: '👩',
+    tag: 'Klasik',
+    build: (colors) => {
+      const g = new THREE.Group();
+      const m1 = makeMat(colors.hair, { roughness: 0.48 });
+      const m2 = makeMat(colors.hairTip, { roughness: 0.48 });
+      addBaseCap(g, m1, 1.02, 0.178);
+      addDefaultBangs(g, m1, m2, 'split');
+      // Smooth straight sheets down the back & shoulders
+      for (let i = -4; i <= 4; i++) {
+        const a = (i / 4) * 1.25;
+        const x = Math.sin(a) * 0.165;
+        const z = -Math.cos(a) * 0.15;
+        addStrand(
+          g,
+          [[x * 0.85, 0.24, z * 0.85], [x * 1.05, 0.04, z * 1.08], [x * 1.02, -0.22, z * 1.05]],
+          0.042,
+          0.018,
+          Math.abs(i) === 4 ? m2 : m1
+        );
+      }
+      return g;
+    },
+  },
+  {
+    id: 'classic_female_shoulder',
+    name: 'Omuz Boy Doğal',
+    icon: '👧',
+    tag: 'Klasik',
+    build: (colors) => {
+      const g = new THREE.Group();
+      const m1 = makeMat(colors.hair, { roughness: 0.5 });
+      const m2 = makeMat(colors.hairTip, { roughness: 0.48 });
+      addBaseCap(g, m1, 1.01, 0.178);
+      addDefaultBangs(g, m1, m2, 'swept');
+      for (let i = -4; i <= 4; i++) {
+        const a = (i / 4) * 1.3;
+        const x = Math.sin(a) * 0.168;
+        const z = -Math.cos(a) * 0.148;
+        addStrand(
+          g,
+          [[x * 0.85, 0.235, z * 0.85], [x * 1.06, 0.08, z * 1.06], [x * 1.12, -0.055, z * 1.02]],
+          0.04,
+          0.016,
+          m1
+        );
+      }
+      return g;
+    },
+  },
+  {
+    id: 'classic_low_ponytail',
+    name: 'Sade At Kuyruğu',
+    icon: '👱',
+    tag: 'Klasik',
+    build: (colors) => {
+      const g = new THREE.Group();
+      const m1 = makeMat(colors.hair, { roughness: 0.48 });
+      const m2 = makeMat(colors.hairTip, { roughness: 0.48 });
+      const bandMat = makeMat(colors.accent, { roughness: 0.4 });
+      addBaseCap(g, m1, 1.0, 0.178);
+      addDefaultBangs(g, m1, m2, 'swept');
+
+      const tie = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.01, 8, 16), bandMat);
+      tie.position.set(0, 0.11, -0.16);
+      tie.rotation.x = 0.25;
+      g.add(tie);
+
+      addStrand(g, [[0, 0.11, -0.16], [0, 0.01, -0.21], [0, -0.17, -0.19]], 0.042, 0.012, m1);
+      addStrand(g, [[0, 0.11, -0.16], [0.02, -0.02, -0.195], [0.015, -0.19, -0.17]], 0.028, 0.009, m2);
+      return g;
+    },
+  },
+
+  {
     id: 'anime_spiky',
     name: 'Anime Dikenli',
     icon: '⚡',

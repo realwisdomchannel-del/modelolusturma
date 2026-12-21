@@ -30,6 +30,21 @@ const CATEGORIES = [
   { id: 'neck', name: 'Boyun', icon: '🧣', title: 'Boyun & Takı', items: NECK_CATALOG },
 ];
 
+const CATEGORY_COLOR_MAP = {
+  hair: ['hair', 'hairTip'],
+  eyes: ['eyes'],
+  mouth: [],
+  marking: ['accent'],
+  top: ['topPrimary', 'topSecondary', 'accent', 'metal'],
+  bottom: ['bottom', 'topSecondary', 'accent', 'metal'],
+  shoes: ['shoes', 'accent', 'metal'],
+  hat: ['accessory', 'accent', 'hair'],
+  eyewear: ['accessory', 'metal', 'accent'],
+  back: ['accessory', 'accent', 'metal'],
+  hand: ['accent', 'metal'],
+  neck: ['accent', 'metal'],
+};
+
 const COLOR_FIELDS = [
   { key: 'skin', label: 'Ten Rengi', swatches: ['#fde2d2', '#f5cba7', '#e0ac69', '#c68642', '#8d5524', '#d8b4fe', '#a7f3d0'] },
   { key: 'hair', label: 'Saç Ana Renk', swatches: ['#1e2230', '#4a3222', '#d97706', '#facc15', '#ec4899', '#38bdf8', '#f8fafc'] },
@@ -47,7 +62,7 @@ const COLOR_FIELDS = [
 class App {
   constructor() {
     this.state = structuredClone(CHARACTER_PRESETS[0].state);
-    this.activeCategory = 'hair';
+    this.activeCategory = null;
     this.searchQuery = '';
 
     const container = document.getElementById('viewport-canvas-container');
@@ -282,9 +297,10 @@ class App {
       btn.className = `cat-btn ${cat.id === this.activeCategory ? 'active' : ''}`;
       btn.innerHTML = `<span class="cat-icon">${cat.icon}</span><span>${cat.name}</span>`;
       btn.addEventListener('click', () => {
-        this.activeCategory = cat.id;
+        this.activeCategory = this.activeCategory === cat.id ? null : cat.id;
         this._renderCategories();
         this._renderParts();
+        this._updateColorHighlights();
       });
       rail.appendChild(btn);
     }
@@ -292,16 +308,23 @@ class App {
 
   _renderParts() {
     const cat = CATEGORIES.find((c) => c.id === this.activeCategory);
-    if (!cat) return;
+    const titleEl = document.getElementById('part-category-title');
+    const countEl = document.getElementById('part-count');
+    const grid = document.getElementById('part-grid');
+    if (!cat) {
+      titleEl.textContent = 'Kategori Seçin';
+      countEl.textContent = '—';
+      grid.innerHTML = '<div style="grid-column:1/-1;color:var(--text-muted);font-size:12px;padding:18px 8px;text-align:center;line-height:1.5;">Soldan bir sekme seçerek parçaları düzenle.<br>Şu an tüm renkler aktif ve vurgusuz gösteriliyor.</div>';
+      return;
+    }
 
     document.getElementById('part-category-title').textContent = cat.title;
     const filtered = cat.items.filter((item) =>
       item.name.toLowerCase().includes(this.searchQuery) ||
       (item.tag && item.tag.toLowerCase().includes(this.searchQuery))
     );
-    document.getElementById('part-count').textContent = filtered.length;
+    countEl.textContent = filtered.length;
 
-    const grid = document.getElementById('part-grid');
     grid.innerHTML = '';
 
     const currentVal = this.state.parts[cat.id];
@@ -329,6 +352,7 @@ class App {
     for (const f of COLOR_FIELDS) {
       const grp = document.createElement('div');
       grp.className = 'inspector-group';
+      grp.dataset.colorKey = f.key;
       grp.innerHTML = `
         <div class="color-row">
           <label>${f.label}</label>
@@ -357,6 +381,22 @@ class App {
 
       el.appendChild(grp);
     }
+    this._updateColorHighlights();
+  }
+
+  _updateColorHighlights() {
+    const activeKeys = this.activeCategory ? (CATEGORY_COLOR_MAP[this.activeCategory] || []) : null;
+    document.querySelectorAll('#tab-colors .inspector-group[data-color-key]').forEach((grp) => {
+      if (activeKeys === null) {
+        grp.classList.remove('color-dimmed', 'color-highlighted');
+      } else if (activeKeys.includes(grp.dataset.colorKey)) {
+        grp.classList.remove('color-dimmed');
+        grp.classList.add('color-highlighted');
+      } else {
+        grp.classList.remove('color-highlighted');
+        grp.classList.add('color-dimmed');
+      }
+    });
   }
 
   _renderBodyTab() {
